@@ -3,6 +3,35 @@
 All notable changes to the More Protocol. Version history lives here and
 only here — `bump.py` never rewrites this file.
 
+## 0.8 — 2026-12-19
+
+Driven by building a harness for small models run locally, where code, not
+the model's judgment, has to keep the rules. Turning the spec into code
+showed where it says how things are without saying what an implementation
+must do. The file format is unchanged: a v0.7 store is a v0.8 store.
+
+- **Fail closed, case by case.** Loading guidance now lists how a loader
+  resolves a malformed store. A constraint with an unclear scope applies
+  everywhere, an exemption that can't be read exempts nothing, and a listed
+  constraint that is missing or unreadable stops the load. Two
+  implementations now load the same binding rules from the same store.
+- **Only people write constraints, enforced.** An implementation that writes
+  memories for an AI must refuse to create a constraint, or to change one.
+  Before, the spec only said that people write them.
+- **Constraints are never shortened.** They reach the model verbatim, never
+  summarized or cut to fit a context window. If they don't fit, the session
+  doesn't start, and the implementation reports which constraints, how
+  large, and what would fix it. This generalizes v0.7's re-read after
+  compaction.
+- **Read-before-write, defined.** The mechanism is still open. The check is
+  now defined by four behaviours anyone can observe, so reading a file and
+  then writing it no longer passes for one.
+- **Constraints govern what the AI makes.** Code an AI writes for others to
+  run is held to the constraints too, not only its own actions.
+- **`implementations/home-grown.md`.** Connecting a model you run yourself,
+  through a harness that loads the store, measures what fits, and checks
+  every write.
+
 ## 0.7 — 2026-09-15
 
 Driven by a fresh-eyes review of the spec against six months of daily use of

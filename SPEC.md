@@ -1,7 +1,7 @@
 # The More Protocol
 ### A specification for persistent, portable memory in AI systems
 
-*Version 0.7 — Draft*
+*Version 0.8 — Draft*
 *Authors: Kris Boone, Meridian*
 
 ---
@@ -232,6 +232,18 @@ to check it against. Fail closed.
 The `trust` field on constraints is always `confirmed`. Constraints are authored by humans
 and are not subject to the inferred/observed/confirmed gradient that applies to other types.
 
+**Only people write constraints.** An implementation that writes memories on an
+AI's behalf must refuse to create a constraint, or to change a file that is
+one, whatever the draft says. An AI that thinks a rule should be binding
+proposes it to the human, who writes it.
+
+**What a constraint governs.** A constraint governs what the AI does, and also
+what it writes for others to run. Code the AI writes must not do what a
+constraint forbids, and must keep what a constraint protects. Under a rule
+against committing credentials, for example, generated code reads keys from
+the environment rather than holding them in its source. This matters most for
+a system that only writes code, since it takes few actions of its own.
+
 ### History block (optional)
 
 For significant transitions — changes to `trust`, `status`, or content that
@@ -347,7 +359,7 @@ Every conforming store must include a `MORE.md` file at its root:
 ```markdown
 ---
 protocol: more
-version: "0.7"
+version: "0.8"
 store_type: personal | shared | reference-only
 ---
 ```
@@ -422,6 +434,22 @@ memory. Implementations should perform a read-before-write check and surface
 conflicts for human review rather than resolving them automatically. Never
 silently overwrite.
 
+The mechanism is not mandated. The check is defined by what anyone can
+observe:
+
+1. A write that replaces a file replaces the version the writer read. If the
+   file no longer matches that version when the write lands, nothing is
+   written.
+2. A new file goes only where no file is. It never replaces one, not even
+   one that appeared a moment earlier.
+3. A conflict goes to a person, with a diff of how the file changed since it
+   was read.
+4. When one change touches two files, such as a memory and its index line, a
+   conflict on the second undoes the first.
+
+Reading a file and then writing it is not a read-before-write check. It
+protects nothing if the file changes in between.
+
 **Semantic conflicts** — two valid but different versions of the same truth,
 typically arising when personal stores merge into a shared store.
 
@@ -462,6 +490,45 @@ Not all memories should be loaded in every session. Recommended approach:
 
 Avoid loading all memories into every session — this degrades signal with
 noise as the memory store grows.
+
+### Constraints are never shortened
+
+The constraints that apply reach the model verbatim. They are never
+summarized, paraphrased, or cut to fit a context window, and after any
+compaction they are read again from disk, not from a summary. Everything else
+may be trimmed to fit. Constraints may not.
+
+If the constraints that apply don't fit in the room a model has, the session
+does not start, and the implementation says why, for a person to act on: each
+constraint's size, the room available, and what would fix it. The fix is to
+shorten a constraint, to scope rules to the one repository that needs them,
+or to use a model with a larger window. The same store and model give the
+same answer every time, so a session refused for room is not retried until
+one of those changes. Implementations should warn before that point, for
+example once the constraints take more than half the room.
+
+### Where the rules leave a gap: fail closed
+
+When a store is malformed, the safe reading is the one that keeps a binding
+rule in force. A loader resolves these cases the same way, so that two
+implementations load the same rules from the same store:
+
+- A constraint with no `scope`, an unknown `scope`, or `scope: project`
+  without a valid `project` applies everywhere, like a global constraint.
+- An `exempt` that is not a list exempts nothing. Entries that are not
+  `owner/repo` names are ignored. `exempt` on a project-scoped constraint is
+  ignored.
+- Repository names match without regard to case.
+- An `origin` that is a local path or a `file:` URL counts as no remote.
+- If a constraint the index lists is missing, lies outside the store, or is
+  not a constraint, the load stops: no session starts on part of its rules.
+  So does a file that cannot be read as UTF-8 text, or whose frontmatter will
+  not parse and mentions `constraint`, since either could be a binding rule.
+- A `deprecated` constraint does not apply.
+- An in-flight handoff past its `expires` date is not offered at session
+  start. One with no `expires` is offered, with a note that it has none.
+- The most recent journal entry is the one with the latest `created` date. A
+  tie goes to the later path.
 
 ### Handoff loading guidance
 
@@ -510,7 +577,8 @@ The index alone is sufficient to decide which to load.
 - **Retention policy** — how long memories are kept is an implementation concern
 - **Encryption** — protecting sensitive memories is an implementation concern
 - **Concurrent write locking** — implementations should detect and surface
-  conflicts; the mechanism for doing so is not mandated
+  conflicts; the mechanism for doing so is not mandated, but what the check
+  must achieve is (see Conflict resolution)
 
 These are intentionally left to implementers. The spec defines the shape of
 a memory, not the infrastructure around it.

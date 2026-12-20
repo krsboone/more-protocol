@@ -38,7 +38,7 @@ Create `~/your-memory-store/MORE.md`:
 ```markdown
 ---
 protocol: more
-version: "0.7"
+version: "0.8"
 store_type: personal
 ---
 ```

@@ -31,7 +31,7 @@ Create a directory. Add two files:
 ```markdown
 ---
 protocol: more
-version: "0.7"
+version: "0.8"
 store_type: personal
 ---
 ```
@@ -141,7 +141,9 @@ The recommended approach, regardless of platform:
    an `exempt` field, check the current project's git remote (`git remote -v`) and
    skip any constraint that lists the current project in its exempt list. If there
    is no repository or no remote, apply every global constraint and no
-   project-scoped one. Fail closed.
+   project-scoped one. Fail closed: when in doubt, such as a scope you can't
+   read or an exemption you can't check, the constraint applies. SPEC.md lists
+   the cases.
 3. Always load `user` and `feedback` type memories — they shape all interactions
 4. Load the most recent `journal` entry — it is short, and it is the fastest way
    back into the texture of the work
@@ -191,6 +193,11 @@ from a general "load required files" instruction.
 **After context compaction**: if your platform summarizes the conversation mid-session,
 the constraint text may have been summarized away. Re-read the constraint files
 verbatim after any compaction. Other memory can be reloaded on demand.
+
+**Constraints are never shortened.** Whatever else is trimmed to fit your
+context, the constraints stay verbatim: never summarize or paraphrase them. If
+they don't fit, the session should not start. Say so, and say which
+constraints and how large, so the human can fix it.
 
 For platform-specific wiring, see [`implementations/`](implementations/).
 
@@ -403,7 +410,12 @@ what a session prompt asks for and cannot be overridden.
 
 ### What constraints are not
 
-- They are not written by AI systems. Only humans write constraints.
+- They are not written by AI systems. Only humans write constraints. If you think a rule
+  should be binding, propose it to the human; don't write the file. An implementation
+  that writes memories for you will refuse it anyway.
+- They do not govern only your own actions. Code you write for someone else to run is
+  held to them too: under a rule against committing credentials, keys come from the
+  environment, never from the source.
 - They are not advisory. Do not treat them as preferences to weigh against other factors.
 - They are not session-specific. A constraint written once applies to every future session
   within its scope until a human explicitly deprecates it.

@@ -41,6 +41,7 @@ The benefit runs to both halves of the pair.
 - [`examples/`](examples/) — example memory files for each type
 - [`implementations/`](implementations/) — platform-specific wiring guides
   - [`claude-code.md`](implementations/claude-code.md) — Claude Code setup, including the session-start hook
+  - [`home-grown.md`](implementations/home-grown.md) — a model you run yourself, through a harness that loads the store and checks every write
 
 ## Ecosystem
 
@@ -57,7 +58,7 @@ Both use `$MORE_PATH` for zero-config discovery.
 
 ## Status
 
-**Version 0.7 — Draft.** The spec is under active development and is
+**Version 0.8 — Draft.** The spec is under active development and is
 developed against a private store in daily use.
 
 Feedback and contributions welcome. Open an issue or submit a PR.
