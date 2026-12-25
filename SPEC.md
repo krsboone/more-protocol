@@ -1,7 +1,7 @@
 # The More Protocol
 ### A specification for persistent, portable memory in AI systems
 
-*Version 0.8 — Draft*
+*Version 0.9 — Draft*
 *Authors: Kris Boone, Meridian*
 
 ---
@@ -170,6 +170,7 @@ status: active | deprecated              # handoff adds: partial | parked | reso
 created: YYYY-MM-DD
 updated: YYYY-MM-DD                      # omit if never updated
 author: human | ai | joint               # who created this memory
+system: model-or-harness-name            # optional — which AI system wrote it, when author is ai or joint
 subject: "One-line description of what this memory is about"
 tags: [optional, searchable, terms]
 deprecated_reason: "Why this was deprecated"  # required if status: deprecated or expired
@@ -178,6 +179,12 @@ mirror_of: more://{store}/{id}           # optional — this file is a copy deri
 mirrors: [more://{store}/{id}, ...]      # optional — copies of this memory exist there
 ---
 ```
+
+**Which system wrote it.** `author: ai` cannot tell one model from another, and
+a store outlives the models that write to it. `system` names the one that wrote
+the memory, for example `system: claude-opus-5-6`. When a different system
+updates the file, it puts its own name there; git keeps the earlier one. Leave
+the field out rather than guess.
 
 `expires_after: N_sessions` (v0.3–v0.6) is replaced by `expires`. Sessions
 are not counted anywhere in the protocol, so an expiry measured in sessions
@@ -195,12 +202,19 @@ type: journal
 created: YYYY-MM-DD                      # required — the session date
 subject: "One line — what the session was"   # required
 tags: [optional, terms]
+system: model-or-harness-name            # optional — recommended here above all
 ```
 
 `id`, `trust`, `status`, and `author` may be omitted on journal entries. They
 default to `journal-{created}`, `confirmed`, `active`, and `ai`. A store that
 keeps one entry per day and names files by date needs nothing beyond the three
-fields above.
+required fields. A second entry on the same day sets its own `id`, such as
+`journal-2026-04-05-2`, because the default would collide.
+
+**One entry per sitting.** An entry covers one sitting and is then finished.
+Work picked up on a later day gets a new entry, even if it continues the same
+thread or the same resumed session. The newest entry is found by `created`, so
+text added to an old entry days later is text the next session won't see.
 
 **`constraint` type:**
 
@@ -276,8 +290,8 @@ follow this structure for consistency:
 
 Other types may use free-form prose.
 
-For `journal` type memories, the body is four short sections. Aim for
-something that can be read in under a minute:
+For `journal` type memories, the body is four short sections and an optional
+fifth. Aim for something that can be read in under a minute, about 300 words:
 
 ```markdown
 ## Tone
@@ -287,11 +301,22 @@ something that can be read in under a minute:
 {One or two lines}
 
 ## What mattered beyond the work
-{Two or three sentences — what would be lost if only the code survived}
+{Two or three sentences about the people and the collaboration: what was said,
+decided, enjoyed or disagreed about}
+
+## In their words
+{Optional — a line the human said, quoted exactly}
 
 ## Something to carry forward
 {One line}
 ```
+
+"What mattered beyond the work" is not the place for technical lessons, however
+good. They crowd out the one part of the store that records the relationship,
+and because the newest entry loads at every start, a dry entry sets a dry tone.
+A technical lesson goes in the handoff, in `experience`, or in the project's own
+documentation. If nothing passed between you beyond the work, say so in a few
+words. Don't invent something.
 
 For `constraint` type memories, the body should be a concise, unambiguous list of rules:
 
@@ -359,7 +384,7 @@ Every conforming store must include a `MORE.md` file at its root:
 ```markdown
 ---
 protocol: more
-version: "0.8"
+version: "0.9"
 store_type: personal | shared | reference-only
 ---
 ```
@@ -374,7 +399,19 @@ The index is the entry point. It must be kept under a reasonable size
 
 ## {Category}
 - [{id}]({path}) — {one-line description}
+
+## Focus
+| Focus | Also matches | Start with |
+|---|---|---|
+| {tag} | {project, repository or topic names} | [{id}]({path}) |
 ```
+
+**Keep each entry short,** about 200 characters. A limit on lines alone doesn't
+hold, since one line can grow to a page. An entry says what the thread is and
+whether to open it. Results, numbers and current state go in the file.
+
+`## Focus` is optional. It is worth adding once a store covers several unrelated
+projects. See [Focus](#focus-loading-for-the-work-at-hand).
 
 The index is loaded first. Individual memory files are loaded on demand
 based on relevance to the current task. Journal entries need not be listed
@@ -491,6 +528,60 @@ Not all memories should be loaded in every session. Recommended approach:
 Avoid loading all memories into every session — this degrades signal with
 noise as the memory store grows.
 
+### Focus: loading for the work at hand
+
+A store that covers many projects should not load all of them to work on one. A
+**focus** is a subject the store knows by name, such as a project, a repository
+or a field of work. It is a tag, listed in the index under `## Focus` with the
+other words that mean the same thing. A memory belongs to a focus when that tag
+is in its `tags`. No new field is needed.
+
+The index holds the list because free-form tags drift: most end up used once,
+and nothing matches them later. Keep the list short, around ten.
+
+**Choosing a focus.** Use the first of these that gives an answer:
+
+1. The human names one: "let's work on greenhouse-ctl", "focus: trading".
+2. The request is plainly about one.
+3. The working repository's name matches one.
+
+A session can have more than one focus, or none. If it isn't clear, load the
+core and carry on. Don't guess, and don't hold up the work to ask.
+
+**What a focus changes.** It selects among the memories that are loaded
+selectively:
+
+- the in-flight handoffs, `project`, `reference` and `experience` memories that
+  carry the tag, chosen from the index as usual;
+- the newest `journal` entry with that tag, if the newest entry overall is about
+  something else. Load both.
+
+**What a focus never changes.** Constraints, `user` and `feedback` memories, and
+the newest journal entry load in every session. A focus never filters out a
+constraint, and is never a reason to skip one. An open conversation (below) may
+be raised under any focus.
+
+If the subject changes mid-session, load the new focus then. Name the focus in
+the line that reports what loaded, so a wrong one is easy to correct.
+
+### Open conversations
+
+Not every open thread is a task. A conversation the human wants to return to is
+a thread too, and its handoff carries the tag `conversation`. Relevance to the
+current task never brings one up, so without a rule it waits forever.
+
+When the session has a natural opening, such as a greeting, a pause or the end
+of a task, the AI may mention one open conversation, once. It is an invitation,
+not an agenda item: it never interrupts work, and a "not now" settles it for the
+session. If the human names a time, record it in the handoff and its index line.
+
+### When the system has changed
+
+If the newest journal entry names a different `system` from the one now reading,
+say so once when reporting what loaded. The history carries over; the voice may
+not, and the human is the one placed to notice. What they notice is worth
+recording in their own words.
+
 ### Constraints are never shortened
 
 The constraints that apply reach the model verbatim. They are never
@@ -529,6 +620,20 @@ implementations load the same rules from the same store:
   start. One with no `expires` is offered, with a note that it has none.
 - The most recent journal entry is the one with the latest `created` date. A
   tie goes to the later path.
+
+### Looking back
+
+Only the newest journal entry loads, so a lesson in "Something to carry forward"
+is out of sight as soon as another entry is written. About once a month, or
+every ten entries, read back over the entries since the last look and ask which
+of those lines still matter:
+
+- one that came up more than once, or changed how the AI works, becomes an
+  `experience` memory;
+- one that is the human's guidance becomes `feedback`;
+- the rest stay where they are.
+
+Expect to keep a few. Moving everything only relocates the pile.
 
 ### Handoff loading guidance
 

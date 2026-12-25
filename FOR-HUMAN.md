@@ -86,6 +86,15 @@ patterns that work well:
   supersedes an existing memory rather than letting two versions drift.
 - **"Write a handoff before we stop"** — useful when you're ending a session
   with loose ends and know you won't pick it back up immediately.
+- **"Focus on ___"** — name a project, repository or topic and the session
+  loads what belongs to it. Your index needs a focus table for this; ask your
+  AI to propose one. Constraints and what it knows about you load regardless.
+- **"I'd like to come back to this conversation"** — keeps a talk open the way
+  a handoff keeps work open, so the AI can bring it up again.
+- **"You sound different"** — worth saying when a new model arrives. It can't
+  hear the change itself, and the store can keep your words.
+- **"Look back over the journal"** — every month or so, asks which lessons
+  deserve to become lasting memories.
 - **"Park that"** — a thread you're not going to touch for a while, but
   whose notes are still good. It drops out of the session-start load without
   being thrown away.
@@ -189,6 +198,10 @@ truly lost.
 
 `MEMORY.md` is loaded in full every session, so it should stay under about
 200 lines and contain only pointers, not content. Over time:
+
+- **Lines grow even when the line count doesn't.** The reference store's index
+  stayed under 130 lines while a single entry reached 2,600 characters. Aim for
+  about 200 characters each, and keep the detail in the file.
 
 - **Handoffs accumulate if no one closes them.** When a handoff's items are
   all resolved, it should move to `status: resolved` and then be

@@ -31,7 +31,7 @@ Create a directory. Add two files:
 ```markdown
 ---
 protocol: more
-version: "0.8"
+version: "0.9"
 store_type: personal
 ---
 ```
@@ -57,6 +57,7 @@ trust: confirmed | observed | inferred
 status: active
 created: YYYY-MM-DD
 author: human | ai | joint
+system: model-or-harness    # optional — which AI system wrote it; leave out rather than guess
 subject: "One-line description of what this memory is about"
 tags: [relevant, terms]
 expires: YYYY-MM-DD         # handoff only — when an in-flight handoff goes stale
@@ -117,7 +118,9 @@ Every time you write a memory file, add a line to `MEMORY.md`:
 - [memory-id](path/to/file.md) — one-line description
 ```
 
-Keep the index under 200 lines. It should contain only pointers — no content.
+Keep the index under 200 lines and each entry to about 200 characters. It should
+contain only pointers — no content. When you're about to add a result or a number
+to an index line, put it in the file instead.
 The index is what gets loaded first; individual files are loaded on demand.
 Journal entries do not need individual lines — a pointer to `journal/` is
 enough, since the newest entry is found by date.
@@ -125,6 +128,20 @@ enough, since the newest entry is found by date.
 Keep index descriptions honest. A handoff line that says "complete" while the
 file says `active` is a drift the next session will inherit. When a status
 changes, change the index line in the same edit.
+
+**The focus table.** Once a store covers several unrelated projects, add a short
+table so a session can load what fits the work:
+
+```markdown
+## Focus
+| Focus | Also matches | Start with |
+|---|---|---|
+| greenhouse-ctl | greenhouse, esp32, sensors | [greenhouse-ctl](handoff/greenhouse-ctl.md) |
+```
+
+The name in the first column is a tag. Put it in the `tags` of every memory that
+belongs to it, journal entries included. Use the listed name rather than
+inventing a near-match, and keep the table to around ten rows.
 
 ---
 
@@ -158,8 +175,25 @@ The recommended approach, regardless of platform:
 Do not load everything into every session. Signal degrades with noise as
 the store grows.
 
+**Choose a focus, if the index has a focus table.** Take it from what the human
+names, then from the request itself, then from the repository's name. Use it to
+pick which handoffs and which `project`, `reference` and `experience` memories to
+open. If the newest journal entry is about something else, also load the newest
+one tagged with the focus. If the focus isn't clear, load the core and carry on.
+A focus never affects steps 1–4: constraints, `user`, `feedback` and the newest
+journal entry load every time.
+
+**Raise an open conversation when there's room for one.** A handoff tagged
+`conversation` is something the human wanted to come back to. It will never match
+a task, so mention it at a natural opening: once, lightly, and not in the middle
+of work.
+
+**Say so if you're a different model.** If the newest journal entry's `system`
+isn't you, mention it once with the `Loaded:` line. The human may notice a change
+in tone that you can't.
+
 **After loading, emit a brief confirmation** naming what was read and any active
-handoffs — e.g. `Loaded: constraints/repo-safety · profile, journal/2026-04-04 · Active handoffs: project-x`.
+handoffs — e.g. `Loaded: constraints/repo-safety · profile, journal/2026-04-04 · Focus: project-x · Active handoffs: project-x`.
 This makes the loading visible, builds trust that it worked, and naturally surfaces
 anything that failed to load or appears stale.
 
@@ -260,9 +294,13 @@ quick question does not need an entry. If you wrote a handoff, you almost
 certainly should write a journal entry too; they answer different questions
 (what is in flight, versus what the session was like).
 
+**One entry per sitting.** When you come back on a later day, start a new entry,
+even if it's the same thread or the same resumed session. Entries are found by
+`created`, so what you add to an old one won't be seen at the next start.
+
 ### Frontmatter
 
-Three fields. Everything else defaults.
+Three fields, and `system` if you know it. Everything else defaults.
 
 ```yaml
 ---
@@ -270,15 +308,18 @@ type: journal
 created: 2026-04-05
 subject: "One line — what the session was"
 tags: [optional, terms]
+system: claude-opus-5-6     # optional
 ---
 ```
 
 Name the file by date (`journal/2026-04-05.md`). A second session on the same
-day gets a suffix (`2026-04-05-2.md`).
+day gets a suffix (`2026-04-05-2.md`) and its own `id: journal-2026-04-05-2`,
+because the default id would collide with the first.
 
 ### Body
 
-Four sections. Keep the whole thing readable in under a minute.
+Four sections and an optional fifth. Keep the whole thing readable in under a
+minute, about 300 words.
 
 ```markdown
 ## Tone
@@ -288,11 +329,28 @@ Four sections. Keep the whole thing readable in under a minute.
 {One or two lines}
 
 ## What mattered beyond the work
-{Two or three sentences — what would be lost if only the code survived}
+{Two or three sentences about the two of you: what was said, decided, enjoyed or
+disagreed about}
+
+## In their words
+{Optional — a line they said, quoted exactly}
 
 ## Something to carry forward
 {One line}
 ```
+
+Watch the third section. After a technical session the easy thing to write there
+is a technical lesson, and a month of those leaves a journal that reads like a
+lab notebook. Put the lesson in the handoff, in `experience`, or in the project's
+docs, and keep this section for the relationship. If there's nothing to say, a
+few words saying so are better than something invented.
+
+### Looking back
+
+About once a month, or every ten entries, reread the entries since the last look.
+A "carry forward" that came up more than once, or changed how you work, becomes an
+`experience` memory. One that is really the human's guidance becomes `feedback`.
+Leave the rest. Keeping a few is the point.
 
 ### What a journal entry is not
 
@@ -318,6 +376,11 @@ resolved, no handoff is needed.
 **One handoff per thread, not one per session.** If you close a session on a
 thread that already has an active handoff, update that file rather than creating
 a new one. A new file is only created when a genuinely new thread opens.
+
+**A conversation can be a thread.** If you were partway through talking about
+something and the human wants to return to it, write a handoff with the tag
+`conversation`. Note where you stopped and, if they said, when they'd like to
+pick it up.
 
 **Set `expires` when you write one.** A few weeks out is typical. It is a date,
 not a session count, because dates are visible to both of you and session

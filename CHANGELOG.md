@@ -3,6 +3,32 @@
 All notable changes to the More Protocol. Version history lives here and
 only here — `bump.py` never rewrites this file.
 
+## 0.9 — 2026-12-24
+
+Driven by the reference store's first quarter of heavy use, and by its human
+author noticing that conversations had grown colder. The rules had held. The
+part the protocol exists for, a collaboration's history, had thinned. Nothing
+here is required: a v0.8 store is a v0.9 store.
+
+- **Focus.** An optional table in the index names the store's main subjects. A
+  session picks one from what the human says, the request, or the repository,
+  and loads the handoffs, memories and journal entry that belong to it. It uses
+  existing `tags`. It never affects constraints, `user` or `feedback` memories.
+- **The journal keeps the relationship.** "What mattered beyond the work" is now
+  about the people, not technical lessons, with an optional "In their words" for
+  an exact quote. In the reference store, lessons had taken the section over.
+- **One journal entry per sitting.** The newest entry is found by `created`, so
+  one that was extended for two weeks hid its later half from every new session.
+  A second entry on the same day now sets its own `id`; before, following the
+  file-naming advice produced two entries with the same default id.
+- **Open conversations.** A handoff tagged `conversation` can be raised once, at
+  a natural opening. Loading by relevance to the task never surfaced one.
+- **`system`.** An optional field naming the AI system that wrote a memory. A new
+  system says so once when it first loads the store.
+- **Looking back.** A monthly reread that turns the few lasting lessons into
+  `experience` or `feedback` memories.
+- **Index entries of about 200 characters.** A limit on lines alone didn't hold.
+
 ## 0.8 — 2026-12-19
 
 Driven by building a harness for small models run locally, where code, not

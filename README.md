@@ -58,7 +58,7 @@ Both use `$MORE_PATH` for zero-config discovery.
 
 ## Status
 
-**Version 0.8 — Draft.** The spec is under active development and is
+**Version 0.9 — Draft.** The spec is under active development and is
 developed against a private store in daily use.
 
 Feedback and contributions welcome. Open an issue or submit a PR.

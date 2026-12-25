@@ -47,7 +47,10 @@ model with 8K tokens of context.
    a constraint changes.
 
 4. **Offer handoffs; don't load them.** Show the model, or the person, the
-   index lines of the in-flight handoffs, and load the one chosen.
+   index lines of the in-flight handoffs, and load the one chosen. If the index
+   has a [focus table](../SPEC.md#focus-loading-for-the-work-at-hand), match it
+   in code and offer that focus's handoffs first. The match must never decide
+   whether a constraint loads.
 
 5. **Make the load visible.** The harness knows exactly what loaded. Print
    the `Loaded:` line from that list, or have the model write it and check
@@ -81,7 +84,8 @@ model with 8K tokens of context.
    - Never replace a memory a person wrote (`author: human`).
    - Never replace a memory trusted more than the model may set.
 
-9. **Git is the audit trail.** Commit what the model wrote, with a message
+9. **Git is the audit trail.** The writer sets `system` itself; the model
+   doesn't get to say what it is. Commit what the model wrote, with a message
    that names the system. One commit per session is enough. Pushing is a
    person's call.
 

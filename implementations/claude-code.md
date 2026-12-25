@@ -38,7 +38,7 @@ Create `~/your-memory-store/MORE.md`:
 ```markdown
 ---
 protocol: more
-version: "0.8"
+version: "0.9"
 store_type: personal
 ---
 ```
@@ -77,8 +77,13 @@ Then read, in order:
    index entry first; only open the file if the thread is relevant. `parked`
    handoffs are loaded only when that thread is reopened.
 
+If the index has a `## Focus` table, choose the focus from what I name, then from
+the request, then from the repository. Use it to pick handoffs and other memories,
+and also read the newest journal entry tagged with it. If it isn't clear, carry on
+without one. A focus never affects constraints or the numbered items 1–4.
+
 After loading, emit one line:
-`Loaded: [constraints] · [other files read] · Active handoffs: [names, or "none"]`
+`Loaded: [constraints] · [other files read] · Focus: [name, or "none"] · Active handoffs: [names, or "none"]`
 
 At session close: write or update the journal entry, update any handoff the
 session touched, glance at the index for handoffs the session resolved in
@@ -307,7 +312,8 @@ Before ending a session with real work in it:
 
 - Use absolute paths in `CLAUDE.md` loading instructions — relative paths
   are resolved from the project directory, not the home directory
-- Keep `MEMORY.md` under 200 lines — it is loaded in full on every session
+- Keep `MEMORY.md` under 200 lines, and each entry to about 200 characters — it
+  is loaded in full on every session
 - The `~/.claude/CLAUDE.md` file is loaded globally; anything written there
   applies to all Claude Code sessions across all projects
 - Set `MORE_PATH` in your shell profile — ecosystem tools use it to locate
