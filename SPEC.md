@@ -619,7 +619,8 @@ implementations load the same rules from the same store:
 - An in-flight handoff past its `expires` date is not offered at session
   start. One with no `expires` is offered, with a note that it has none.
 - The most recent journal entry is the one with the latest `created` date. A
-  tie goes to the later path.
+  tie goes to the later path, compared without the `.md`, so that
+  `2026-04-05-2` follows `2026-04-05`.
 
 ### Looking back
 
@@ -633,7 +634,8 @@ of those lines still matter:
 - one that is the human's guidance becomes `feedback`;
 - the rest stay where they are.
 
-Expect to keep a few. Moving everything only relocates the pile.
+Expect to keep a few. Moving everything only relocates the pile. Note the date
+in the index as `Last look: YYYY-MM-DD`, so the next one can be seen coming.
 
 ### Handoff loading guidance
 

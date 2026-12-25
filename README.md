@@ -30,6 +30,21 @@ lets the next one begin situated rather than merely informed. Portability
 is the guarantee that the history survives a change of model or platform.
 The benefit runs to both halves of the pair.
 
+## Loading what fits
+
+A store that covers many projects shouldn't load all of them to work on one.
+The index can carry a short **focus** table: subjects by name, with the other
+words that mean the same thing.
+
+| Focus | Also matches | Start with |
+|---|---|---|
+| greenhouse-ctl | greenhouse, esp32, sensors | `handoff/greenhouse-ctl.md` |
+
+Say "focus: greenhouse", or just start working in that repository, and the
+session opens what belongs to it. A focus is an ordinary tag, so nothing else
+changes. Binding rules, and what the AI knows about you, load every time. See
+[Focus](SPEC.md#focus-loading-for-the-work-at-hand) in the spec.
+
 ## What's here
 
 - [`SPEC.md`](SPEC.md) — the full protocol specification
@@ -49,7 +64,7 @@ Tools built on the More Protocol:
 
 - [`more-map`](https://github.com/krsboone/more-map) — reads a store and
   renders a portrait of the collaboration: session timeline, handoff map,
-  topic threads, tone over time.
+  topics by focus, tone over time and across models, and your own words.
 - [`more-lint`](https://github.com/krsboone/more-lint) — checks a store for
   drift from the spec, stale or unclosed handoffs, missing index entries,
   uncommitted changes, and overdue upkeep.

@@ -26,7 +26,9 @@ here is required: a v0.8 store is a v0.9 store.
 - **`system`.** An optional field naming the AI system that wrote a memory. A new
   system says so once when it first loads the store.
 - **Looking back.** A monthly reread that turns the few lasting lessons into
-  `experience` or `feedback` memories.
+  `experience` or `feedback` memories. The index notes the date as `Last look:`.
+- **Same-day journal entries, in order.** The tie rule compared full file names,
+  which put `2026-04-05-2.md` before `2026-04-05.md` and loaded the older one.
 - **Index entries of about 200 characters.** A limit on lines alone didn't hold.
 
 ## 0.8 — 2026-12-19

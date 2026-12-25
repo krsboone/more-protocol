@@ -314,7 +314,8 @@ system: claude-opus-5-6     # optional
 
 Name the file by date (`journal/2026-04-05.md`). A second session on the same
 day gets a suffix (`2026-04-05-2.md`) and its own `id: journal-2026-04-05-2`,
-because the default id would collide with the first.
+because the default id would collide with the first. The suffixed entry is the
+newer one, though a plain file listing may sort it first.
 
 ### Body
 
@@ -350,7 +351,8 @@ few words saying so are better than something invented.
 About once a month, or every ten entries, reread the entries since the last look.
 A "carry forward" that came up more than once, or changed how you work, becomes an
 `experience` memory. One that is really the human's guidance becomes `feedback`.
-Leave the rest. Keeping a few is the point.
+Leave the rest. Keeping a few is the point. Then write `Last look: YYYY-MM-DD` in
+`MEMORY.md`.
 
 ### What a journal entry is not
 
